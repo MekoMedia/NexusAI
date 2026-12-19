@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nexus</title>
+<meta name="claude:search" content="Nexus is a dark-themed AI chat app. Visitors unlock a one-hour session by opening three key links, then chat with the assistant, get code in copyable artifact boxes, and keep chats saved in the browser. Looks like a ChatGPT or Claude style chat interface with a sidebar.">
+<style>
+:root{--bg:#1a1917;--surface:#222120;--surface-2:#2a2927;--surface-3:#333230;--border:#3a3937;--border-2:#4a4947;--text:#ececea;--text-2:#a8a6a2;--text-3:#8a8884;--accent:#dc3d3d;--accent-2:#b82f2f;--accent-soft:#3a2323;--ok:#5fae7a;--danger:#e05a5a;--pre:#141312;--r-xs:6px;--r-sm:10px;--r-md:16px;--r-lg:22px;--sh:0 8px 28px rgba(0,0,0,.35);--sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--serif:'Lora',Georgia,'Times New Roman',serif;--mono:'SF Mono',Menlo,Monaco,'Courier New',monospace;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f6f4f0;--surface:#fff;--surface-2:#f0ede8;--surface-3:#e6e2db;--border:#ddd8cf;--border-2:#c9c3b8;--text:#1f1d1a;--text-2:#5c5851;--text-3:#7a756d;--accent-soft:#fbe9e7;--pre:#1f1d1a;--sh:0 8px 28px rgba(0,0,0,.12);color-scheme:light}}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:90}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;transition:background .2s,color .2s,transform .12s,border-color .2s}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+textarea{font:inherit;color:var(--text)}
+[hidden]{display:none!important}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:3px}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.5}}
+@keyframes glow{50%{text-shadow:0 0 16px var(--accent)}}
+.spin{display:inline-block;animation:spin 1.2s linear infinite}
+.shim{color:var(--text-2);animation:pulse 1.6s ease-in-out infinite}
+.sp{flex:1}
+.logo{display:flex;align-items:center;gap:8px;font:500 20px var(--serif);padding:4px 8px 12px}
+.logo i{color:var(--accent);font-style:normal;font-size:18px;animation:glow 4s ease-in-out infinite}
+.btn{background:var(--accent);color:#fff;border-radius:var(--r-sm);padding:11px 20px;font-weight:500;font-size:14px}
+.btn:hover:not(:disabled){background:var(--accent-2)}
+.btn.g{background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
+.btn.g:hover:not(:disabled){background:var(--surface-3)}
+.btn.lg{padding:14px 28px;font-size:16px;border-radius:var(--r-md)}
+/* landing */
+#land{min-height:100dvh;display:flex;flex-direction:column}
+.nav{display:flex;align-items:center;gap:10px;padding:16px 24px;max-width:1080px;width:100%;margin:0 auto}
+.nav .logo{padding:0}
+.hero{max-width:760px;margin:0 auto;padding:8vh 24px 40px;text-align:center}
+.hero h1{font:400 clamp(34px,6vw,56px)/1.1 var(--serif);margin-bottom:18px;letter-spacing:-.02em}
+.hero p{font-size:18px;line-height:1.65;color:var(--text-2);margin:0 auto 28px;max-width:560px}
+.mock{max-width:640px;margin:36px auto 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;text-align:left;display:flex;flex-direction:column;gap:14px;box-shadow:var(--sh)}
+.mock .mu{align-self:flex-end;background:var(--accent);color:#fff;padding:10px 16px;border-radius:18px 18px 4px 18px;font-size:14px}
+.mock .ma{display:flex;gap:10px;font-size:15px}
+.mock .ma i{color:var(--accent);font-style:normal}
+.feats{max-width:1000px;margin:0 auto;padding:30px 24px 50px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.feat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:24px}
+.feat h3{font:500 18px var(--serif);margin-bottom:8px}
+.feat p{color:var(--text-2);font-size:14.5px}
+.foot{text-align:center;color:var(--text-3);font-size:12.5px;padding:0 20px 32px}
+/* key gate */
+#gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:var(--bg);overflow:auto}
+.card{width:min(460px,100%);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:30px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--sh);animation:up .35s ease both}
+.card h1{font:500 26px var(--serif)}
+.card .sub{color:var(--text-2);font-size:14.5px;margin-top:-8px}
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface-2);transition:border-color .2s,opacity .2s}
+.step.now{border-color:var(--accent);background:var(--accent-soft)}
+.step.lock{opacity:.55}
+.step .n{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--surface-3);color:var(--text-2)}
+.step.now .n{background:var(--accent);color:#fff}
+.step.done .n{background:var(--ok);color:#10261a}
+.step .tx{flex:1;min-width:0;font-size:14.5px;font-weight:500}
+.step .tx small{display:block;font-weight:400;font-size:12.5px;color:var(--text-2)}
+.step .btn{padding:8px 16px}
+.prog{height:4px;background:var(--surface-3);border-radius:2px;overflow:hidden}
+.prog div{height:100%;width:0;background:var(--accent);transition:width .5s cubic-bezier(.4,0,.2,1)}
+.note{font-size:12.5px;color:var(--text-2);line-height:1.5;text-align:center}
+/* app */
+#app{display:flex;height:100dvh}
+#side{width:280px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:16px 12px;gap:6px;z-index:10;transition:transform .3s cubic-bezier(.4,0,.2,1);flex-shrink:0}
+.nb{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-sm);font-weight:500;font-size:14px;width:100%;text-align:left}
+.nb:hover{background:var(--surface-2)}
+.nb b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:16px;font-weight:400;transition:transform .3s}
+.nb:hover b{transform:rotate(90deg)}
+.lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--text-3);padding:12px 12px 4px;font-weight:600}
+#list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.it{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:var(--r-xs);color:var(--text-2);cursor:pointer;font-size:14px}
+.it:hover,.it.on{background:var(--surface-2);color:var(--text)}
+.it span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it b{opacity:0;color:var(--danger);font-size:16px;font-weight:400;padding:0 4px;border-radius:4px}
+.it:hover b,.it.on b{opacity:1}
+.it b:hover{background:rgba(224,90,90,.15)}
+.use{background:var(--surface-2);border-radius:var(--r-md);padding:12px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--text-2)}
+.use .r{display:flex;justify-content:space-between;font-weight:500}
+.use .r b{font-variant-numeric:tabular-nums;color:var(--text)}
+.meter{height:4px;background:var(--surface-3);border-radius:2px;overflow:hidden}
+.meter div{height:100%;background:var(--accent);transition:width .6s}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#top{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border);background:var(--surface);min-height:56px}
+#ham{display:none;font-size:22px;padding:4px 8px;border-radius:var(--r-xs)}
+.mdl{display:flex;align-items:center;gap:6px;font:500 16px var(--serif);min-width:0}
+.mdl i{color:var(--accent);font-style:normal}
+.mdl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mc{font-size:12px;color:var(--text-2)}
+.pill{font-size:12.5px;padding:4px 12px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);color:var(--text-2);font-variant-numeric:tabular-nums}
+#stream{flex:1;overflow-y:auto;padding:16px 20px 8px;scroll-behavior:smooth}
+.col{max-width:740px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.u{align-self:flex-end;background:var(--accent);color:#fff;padding:10px 16px;border-radius:20px 20px 4px 20px;max-width:80%;white-space:pre-wrap;word-break:break-word;font-size:15px;animation:up .3s ease both}
+.a{display:flex;gap:12px;animation:up .3s ease both}
+.a .sp2{color:var(--accent);font-size:18px;flex:none;width:24px;padding-top:2px}
+.a .t{line-height:1.65;word-break:break-word;min-width:0;flex:1}
+.t p{margin:0 0 10px}.t p:last-child{margin:0}
+.t h1,.t h2,.t h3,.t h4{font-family:var(--serif);margin:18px 0 8px;line-height:1.3}
+.t h1{font-size:24px}.t h2{font-size:20px}.t h3{font-size:18px}.t h4{font-size:16.5px}
+.t ul,.t ol{margin:0 0 10px;padding-left:24px}.t li{margin:4px 0}.t li::marker{color:var(--accent)}
+.t blockquote{margin:0 0 10px;padding:4px 16px;border-left:3px solid var(--accent);color:var(--text-2)}
+.t hr{border:0;border-top:1px solid var(--border);margin:16px 0}
+.t a{color:var(--accent);text-decoration:underline}
+.tw{overflow-x:auto;margin:0 0 12px}
+table{border-collapse:collapse;font-size:14px}
+th,td{border:1px solid var(--border);padding:8px 14px;text-align:left}
+th{background:var(--surface-2);font-weight:500}
+pre{position:relative;background:var(--pre);border:1px solid var(--border);border-radius:var(--r-md);padding:16px;overflow-x:auto;font:13px/1.6 var(--mono);margin:12px 0;color:#e4e3e0}
+code.i{background:var(--surface-2);padding:2px 6px;border-radius:4px;font:13px var(--mono)}
+.art{border:1px solid var(--border);border-radius:var(--r-md);margin:12px 0;background:var(--pre);overflow:hidden}
+.art .ah{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:var(--surface-2);border-bottom:1px solid var(--border);font-size:12px;color:var(--text-2)}
+.art .ah div{display:flex;gap:8px}
+.art pre{margin:0;border:0;border-radius:0;max-height:440px}
+.cp,.dl{font-size:11px;background:var(--surface-3);border:1px solid var(--border-2);border-radius:var(--r-xs);padding:3px 10px;color:var(--text-2)}
+.cp:hover,.dl:hover{color:var(--text)}
+pre>.cp{position:absolute;right:8px;top:8px}
+.caret::after{content:"▍";color:var(--accent);animation:glow 1s infinite}
+#wel{text-align:center;padding:20px 0 16px}
+#wel .st{font-size:36px;color:var(--accent);display:inline-block;animation:glow 4s ease-in-out infinite}
+#wel h2{font:400 32px var(--serif);margin:8px 0 4px}
+#cmp{padding:0 20px}
+.box{max-width:740px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:12px 16px 10px;transition:border-color .2s,box-shadow .2s}
+.box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(220,61,61,.14)}
+#inp{display:block;width:100%;background:none;border:0;resize:none;max-height:180px;padding:4px 2px 8px;font-size:16px;outline:0}
+#inp::placeholder{color:var(--text-3)}
+.bar{display:flex;align-items:center;gap:10px}
+.chipu{font-size:12px;color:var(--text-2);background:var(--surface-2);border-radius:999px;padding:4px 12px}
+#snd{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;font-size:18px;display:grid;place-items:center}
+#snd:hover:not(:disabled){background:var(--accent-2)}
+#chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:740px;margin:16px auto 0;padding:0 20px}
+.chip{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:8px 16px;color:var(--text-2);font-size:14px}
+.chip:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--text)}
+.fine{text-align:center;font-size:12px;color:var(--text-3);padding:8px 20px 12px}
+#main.empty #stream{flex:0 0 auto;margin-top:auto;overflow:visible;padding-bottom:0}
+#main.empty #fine{margin-bottom:auto}
+#main:not(.empty) #chips{display:none}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--surface-2);border:1px solid var(--border-2);padding:10px 20px;border-radius:var(--r-md);z-index:80;max-width:90vw;font-size:14px;box-shadow:var(--sh)}
+#scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:4}
+@media (max-width:860px){
+#side{position:fixed;inset:0 auto 0 0;transform:translateX(-100%);width:290px;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+#app.open #side{transform:none}#app.open #scrim{display:block}#ham{display:block}
+#stream{padding:12px 14px 6px}.u{max-width:90%}#cmp,#chips{padding:0 12px}#wel h2{font-size:26px}#top{padding:10px 14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="land" hidden>
+  <div class="nav">
+    <div class="logo"><i>✦</i> Nexus</div><span class="sp"></span>
+    <button class="btn g go">Get access</button>
+  </div>
+  <section class="hero">
+    <h1>A sharper mind for every question</h1>
+    <p>Nexus is a custom neural engine built by Klien Reiji. It remembers what matters, writes clean code, and tells you when it isn’t sure.</p>
+    <button class="btn lg go">Start chatting</button>
+    <div class="mock">
+      <div class="mu">Why does my fetch keep timing out?</div>
+      <div class="ma"><i>✦</i><span>Your request has no abort path, so a slow server holds the whole call open. Add a timeout and a retry, and I’ll show you where.</span></div>
+    </div>
+  </section>
+  <section class="feats">
+    <div class="feat"><h3>Remembers you</h3><p>Chats and notes stay saved in this browser, so you can pick up where you left off.</p></div>
+    <div class="feat"><h3>Writes real code</h3><p>Code arrives in a copyable, downloadable box, ready to run.</p></div>
+    <div class="feat"><h3>Free, no credits</h3><p>Open three keys and chat for 20 minutes. When time is up, open them again. No account needed.</p></div>
+    <div class="feat"><h3>Has a mind of its own</h3><p>Nexus notices how you talk to it. Push too hard and it may end the conversation.</p></div>
+  </section>
+  <div class="foot">Nexus Core v1.2 · Don’t share personal details.</div>
+</div>
+
+<div id="gate" hidden>
+  <div class="card">
+    <div class="logo" style="padding:0"><i>✦</i> Nexus</div>
+    <h1>Unlock a 20-minute session</h1>
+    <p class="sub">Open all 3 keys below. Once the last one is open, you can use Nexus for 20 minutes.</p>
+    <div class="prog"><div id="gp"></div></div>
+    <div class="steps" id="steps"></div>
+    <p class="note" id="gn"></p>
+    <button class="btn g" id="gback">Back</button>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div id="scrim"></div>
+  <aside id="side">
+    <div class="logo"><i>✦</i> Nexus</div>
+    <button class="nb" id="new"><b>+</b> New chat</button>
+    <div class="lbl"><span>Chats</span><span id="cc"></span></div>
+    <div id="list"></div>
+    <div class="use">
+      <div class="r"><span>Session</span><b id="sv">60:00</b></div>
+      <div class="meter"><div id="sb" style="width:100%"></div></div>
+      <button class="btn g" id="lock" style="padding:7px 10px;font-size:12px">End session</button>
+    </div>
+  </aside>
+  <section id="main" class="empty">
+    <div id="top">
+      <button id="ham" aria-label="Menu">☰</button>
+      <div class="mdl"><i>✦</i> <span id="ttl">Nexus 1.2</span></div>
+      <span class="sp"></span>
+      <span class="pill" id="tp">60:00</span>
+      <span id="mc"></span>
+    </div>
+    <div id="stream"><div class="col" id="col"></div></div>
+    <div id="cmp">
+      <div class="box">
+        <textarea id="inp" rows="1" placeholder="Ask Nexus anything…"></textarea>
+        <div class="bar"><span class="chipu">Nexus 1.2</span><span class="sp"></span><button id="snd" aria-label="Send" disabled>↑</button></div>
+      </div>
+    </div>
+    <div id="chips"></div>
+    <div class="fine" id="fine">Nexus can make mistakes. Verify important information.</div>
+  </section>
+</div>
+<div id="toast" hidden></div>
+
+<!-- Your external script goes here -->
+<script src="https://cdn.jsdelivr.net/gh/MekoMedia/NexusProject@main/LLM.js"></script>
+</body>
+</html>
